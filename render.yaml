@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cookie-afterlife
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 backend.app:app
+    healthCheckPath: /health
+    envVars:
+      - key: CTF_FLAG
+        value: COOKIES{the_old_cookie_never_expired}
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true

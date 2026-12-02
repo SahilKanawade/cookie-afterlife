@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Cookie Inspector{% endblock %}
+
+{% block content %}
+<div class="badge-row">
+  <span class="pill">Cookie Metadata</span>
+  <span class="pill mono">{{ auth.auth_mechanism }}</span>
+</div>
+
+<h1>Cookie Inspector</h1>
+<p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+  Inspect active authentication cookies associated with your current browser request and review CookieVault v2.4 migration metadata.
+</p>
+
+<div class="glass-panel" style="margin-bottom: 1.5rem;">
+  <h3 style="margin-bottom: 1rem;">Request Cookie Telemetry</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Cookie Name</th>
+          <th>Status</th>
+          <th>Expiration (UTC)</th>
+          <th>Cookie Type</th>
+          <th>Auth System Version</th>
+          <th>HttpOnly</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cookies_meta %}
+        <tr>
+          <td class="mono"><strong>{{ c.name }}</strong></td>
+          <td>
+            {% if c.status == 'active' %}
+              <span class="pill pill-status">active</span>
+            {% elif c.status == 'invalidated' %}
+              <span class="pill pill-danger">invalidated</span>
+            {% else %}
+              <span class="pill pill-warn">{{ c.status }}</span>
+            {% endif %}
+          </td>
+          <td class="mono">{{ c.expiration }}</td>
+          <td>{{ c.type }}</td>
+          <td class="mono">{{ c.version }}</td>
+          <td class="mono">{{ 'true' if c.httponly else 'false' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if migration_audit %}
+<div class="glass-panel">
+  <div class="badge-row">
+    <span class="pill pill-warn">v2.4 Migration Audit</span>
+    <span class="pill mono">Pre-Cutover Offboarding Snapshot</span>
+  </div>
+  <h3>Legacy Compatibility Registry</h3>
+  <p style="color: var(--text-secondary); font-size: 0.92rem;">
+    During the CookieVault v2.4 cutover, internal personnel who logged out prior to deployment had their modern
+    <code class="mono">NX-AUTH</code> sessions revoked while legacy compatibility entries were archived for backward compatibility verification.
+  </p>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Employee Identity</th>
+          <th>Role</th>
+          <th>Modern Session (NX-AUTH)</th>
+          <th>Legacy Compatibility Token (NX-LEGACY)</th>
+          <th>Origin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>{{ migration_audit.display_name }}</strong><br>
+            <span class="mono" style="color: var(--text-muted);">{{ migration_audit.username }}</span>
+          </td>
+          <td><span class="pill pill-status">{{ migration_audit.role }}</span></td>
+          <td>
+            {% if migration_audit.modern_active %}
+              <span class="pill pill-status">active</span>
+            {% else %}
+              <span class="pill pill-danger">revoked</span><br>
+              <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">logged_out_at: {{ migration_audit.logged_out_at }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <code id="legacy-audit-token" class="mono" style="color: var(--neon-violet);">{{ migration_audit.legacy_token }}</code>
+            <button type="button" class="btn btn-secondary" data-copy-target="legacy-audit-token" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; margin-left: 0.4rem;">Copy</button>
+          </td>
+          <td class="mono">{{ migration_audit.origin }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

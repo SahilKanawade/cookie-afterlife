@@ -1,0 +1,18 @@
+services:
+  cookie-afterlife:
+    build: .
+    container_name: cookie-afterlife
+    ports:
+      - "5000:5000"
+    environment:
+      - CTF_FLAG=${CTF_FLAG:-COOKIES{the_old_cookie_never_expired}}
+      - FLASK_ENV=production
+      - FLASK_DEBUG=0
+      - COOKIE_SECURE=${COOKIE_SECURE:-0}
+      - DATABASE_PATH=/app/data/cookievault.db
+    volumes:
+      - cookievault_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cookievault_data:

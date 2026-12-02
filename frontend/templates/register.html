@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="glass-panel auth-card">
+  <div class="badge-row">
+    <span class="pill">Researcher Onboarding</span>
+  </div>
+  <h2>Create CookieVault Account</h2>
+  <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1.4rem;">
+    Register a standard researcher identity to inspect CookieVault authentication cookies and session diagnostics.
+  </p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('main.register') }}">
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-input" id="username" name="username" type="text" required minlength="3" maxlength="32"
+             value="{{ username or '' }}" placeholder="e.g. researcher01" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-input" id="password" name="password" type="password" required minlength="6" maxlength="128"
+             placeholder="Minimum 6 characters" autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+  </form>
+
+  <p style="text-align: center; color: var(--text-muted); font-size: 0.88rem; margin-top: 1.25rem; margin-bottom: 0;">
+    Already registered? <a href="{{ url_for('main.login') }}" style="color: var(--neon-violet);">Sign in here</a>
+  </p>
+</div>
+{% endblock %}

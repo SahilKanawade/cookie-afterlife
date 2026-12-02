@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="badge-row">
+  <span class="pill pill-status"><span class="dot-pulse"></span> Authenticated</span>
+  <span class="pill mono">{{ auth.auth_mechanism }}</span>
+</div>
+
+<h1>CookieVault Dashboard</h1>
+<p style="color: var(--text-secondary); margin-bottom: 1.75rem;">
+  Welcome back, <strong>{{ auth.display_name }}</strong> (<code class="mono">{{ auth.username }}</code>).
+  Review your active session state and navigate CookieVault security modules below.
+</p>
+
+<div class="grid-3">
+  <div class="glass-panel">
+    <div class="stat-label">Identity &amp; Clearance</div>
+    <div class="stat-value mono">{{ auth.username }}</div>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">
+      Role: <span class="pill {% if auth.role == 'employee' %}pill-status{% endif %}">{{ auth.role }}</span>
+    </p>
+  </div>
+
+  <div class="glass-panel">
+    <div class="stat-label">Active Auth Mechanism</div>
+    <div class="stat-value mono" style="font-size: 1.02rem;">{{ auth.auth_mechanism }}</div>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">
+      Logout state: <code class="mono">{{ auth.logout_status }}</code>
+    </p>
+  </div>
+
+  <div class="glass-panel">
+    <div class="stat-label">Platform Version</div>
+    <div class="stat-value mono">v2.4.1-migration</div>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">
+      Dual-cookie mode: <code class="mono">NX-AUTH</code> + <code class="mono">NX-LEGACY</code>
+    </p>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top: 1.5rem;">
+  <div class="glass-panel">
+    <h3>Security &amp; Session Modules</h3>
+    <p style="color: var(--text-secondary); font-size: 0.92rem;">
+      Inspect cookie metadata, examine legacy migration records, or probe live session diagnostics.
+    </p>
+    <div class="btn-group">
+      <a href="{{ url_for('main.cookie_inspector') }}" class="btn btn-primary">Cookie Inspector</a>
+      <a href="{{ url_for('main.session_status') }}" class="btn btn-secondary">Session Diagnostics</a>
+    </div>
+  </div>
+
+  <div class="glass-panel">
+    <h3>Restricted Resources &amp; Session Control</h3>
+    <p style="color: var(--text-secondary); font-size: 0.92rem;">
+      Access to Cookie Archives is restricted to authenticated legacy employee identities.
+    </p>
+    <div class="btn-group">
+      <a href="{{ url_for('main.employee_archive') }}" class="btn btn-secondary">Cookie Archives</a>
+      <form action="{{ url_for('main.session_logout') }}" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger">Logout Session</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

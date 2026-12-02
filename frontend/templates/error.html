@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+
+{% block content %}
+<div class="glass-panel auth-card" style="max-width: 560px; text-align: center;">
+  <div class="badge-row" style="justify-content: center;">
+    <span class="pill pill-danger">HTTP {{ code }}</span>
+  </div>
+  <h1>{{ title }}</h1>
+  <p style="color: var(--text-secondary); margin-bottom: 1.6rem;">{{ message }}</p>
+  <div class="btn-group" style="justify-content: center;">
+    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Return to Portal</a>
+    {% if auth and auth.authenticated %}
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('main.login') }}" class="btn btn-primary">Sign In</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Cookie Archives{% endblock %}
+
+{% block content %}
+<div class="badge-row">
+  <span class="pill pill-danger">RESTRICTED</span>
+  <span class="pill mono">{{ auth.username }}</span>
+</div>
+
+<h1>Cookie Archives</h1>
+<p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+  Classified COOKIE LABS internal archivist repository. Records are retrieved from <code class="mono">/api/archive/records</code>.
+</p>
+
+<div id="archive-records-container">
+  <div class="glass-panel">
+    <p class="mono" style="color: var(--text-muted); margin: 0;">Loading classified archive records...</p>
+  </div>
+</div>
+{% endblock %}

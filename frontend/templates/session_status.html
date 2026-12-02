@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Session Diagnostics{% endblock %}
+
+{% block content %}
+<div class="badge-row">
+  <span class="pill">Diagnostics</span>
+  <span class="pill {% if diagnostics.session_status == 'authenticated' %}pill-status{% else %}pill-warn{% endif %}">
+    {{ diagnostics.session_status }}
+  </span>
+</div>
+
+<h1>Session Diagnostics</h1>
+<p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+  Real-time evaluation of CookieVault authentication state across modern and legacy compatibility layers.
+</p>
+
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+  <div class="glass-panel">
+    <div class="stat-label">Current Auth Mechanism</div>
+    <div class="stat-value mono">{{ diagnostics.auth_mechanism }}</div>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">
+      Logout Status: <code class="mono">{{ diagnostics.logout_status }}</code>
+    </p>
+  </div>
+
+  <div class="glass-panel">
+    <div class="stat-label">Resolved Identity</div>
+    {% if diagnostics.identity %}
+      <div class="stat-value mono">{{ diagnostics.identity.username }} ({{ diagnostics.identity.role }})</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">
+        {{ diagnostics.identity.display_name }}
+      </p>
+    {% else %}
+      <div class="stat-value mono">anonymous</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">No active session detected.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+  <div class="glass-panel">
+    <h3>Modern Authentication (<span class="mono">NX-AUTH</span>)</h3>
+    <p class="mono" style="margin-bottom: 0.4rem;">
+      State:
+      {% if diagnostics.modern_auth.active %}
+        <span class="pill pill-status">active</span>
+      {% else %}
+        <span class="pill pill-danger">inactive</span>
+      {% endif %}
+    </p>
+    <p class="mono" style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0;">
+      Expires: {{ diagnostics.modern_auth.expires_at or 'N/A' }}
+    </p>
+  </div>
+
+  <div class="glass-panel">
+    <h3>Legacy Compatibility (<span class="mono">NX-LEGACY</span>)</h3>
+    <p class="mono" style="margin-bottom: 0.4rem;">
+      State:
+      {% if diagnostics.legacy_compat.active %}
+        <span class="pill pill-status">active</span>
+      {% else %}
+        <span class="pill pill-warn">inactive</span>
+      {% endif %}
+    </p>
+    <p class="mono" style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0;">
+      Origin: {{ diagnostics.legacy_compat.origin or 'N/A' }} &middot; Expires: {{ diagnostics.legacy_compat.expires_at or 'N/A' }}
+    </p>
+  </div>
+</div>
+
+<div class="glass-panel">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+    <h3 style="margin: 0;">Raw Diagnostic Payload</h3>
+    <button id="refresh-diagnostics-btn" type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">Refresh Live JSON</button>
+  </div>
+  <pre id="diagnostics-json" class="code-block">{{ diagnostics | tojson(indent=2) }}</pre>
+</div>
+{% endblock %}
